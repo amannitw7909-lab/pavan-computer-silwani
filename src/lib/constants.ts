@@ -25,33 +25,44 @@ export const CATEGORIES = [
   'स्कॉलरशिप',
   'किसान/MSP',
   'सरकारी योजना',
+  'general-updates',
 ] as const;
 
 export type UpdateCategory = (typeof CATEGORIES)[number];
 
 export const CATEGORY_STYLE_MAP: Record<
   UpdateCategory,
-  { badge: string; dot: string }
+  { label: string; badge: string; dot: string }
 > = {
   'नौकरी': {
+    label: 'नौकरी',
     badge: 'bg-blue-100 text-blue-900 border-blue-200',
     dot: 'bg-blue-700',
   },
   'एडमिशन': {
+    label: 'एडमिशन',
     badge: 'bg-indigo-100 text-indigo-900 border-indigo-200',
     dot: 'bg-indigo-700',
   },
   'स्कॉलरशिप': {
+    label: 'स्कॉलरशिप',
     badge: 'bg-amber-100 text-amber-900 border-amber-300',
     dot: 'bg-amber-600',
   },
   'किसान/MSP': {
+    label: 'किसान/MSP',
     badge: 'bg-emerald-100 text-emerald-900 border-emerald-200',
     dot: 'bg-emerald-700',
   },
   'सरकारी योजना': {
+    label: 'सरकारी योजना',
     badge: 'bg-orange-100 text-orange-900 border-orange-200',
     dot: 'bg-orange-600',
+  },
+  'general-updates': {
+    label: 'सामान्य अपडेट',
+    badge: 'bg-slate-100 text-slate-800 border-slate-300',
+    dot: 'bg-slate-600',
   },
 };
 

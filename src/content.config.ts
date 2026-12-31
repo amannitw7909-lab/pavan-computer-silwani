@@ -8,6 +8,7 @@ export const UPDATE_CATEGORIES = [
   'स्कॉलरशिप',
   'किसान/MSP',
   'सरकारी योजना',
+  'general-updates',
 ] as const;
 
 export const ADMIT_RESULT_TYPES = ['प्रवेश पत्र', 'रिज़ल्ट'] as const;
@@ -44,6 +45,29 @@ const documentListField = z
       .filter(Boolean);
   });
 
+const optionalIsoDateField = z.preprocess(
+  (val) => {
+    if (val === null || val === undefined) return undefined;
+    if (typeof val === 'string' && val.trim() === '') return undefined;
+    return val;
+  },
+  isoDateField.optional(),
+);
+
+const optionalTextField = z
+  .union([z.string(), z.null()])
+  .optional()
+  .transform((val) => {
+    if (!val) return undefined;
+    const trimmed = val.trim();
+    return trimmed.length > 0 ? trimmed : undefined;
+  });
+
+const optionalDocumentListField = z.preprocess(
+  (val) => (val === null || val === undefined || val === '' ? [] : val),
+  documentListField.default([]),
+);
+
 const optionalUrlField = z
   .union([z.string(), z.null()])
   .optional()
@@ -59,17 +83,17 @@ const updates = defineCollection({
     z.object({
       title: z.string(),
       category: z.enum(UPDATE_CATEGORIES),
-      lastDate: isoDateField,
+      lastDate: optionalIsoDateField,
       urgent: z.boolean().default(false),
       shortInfo: z.string(),
-      eligibility: z.string(),
-      documents: documentListField,
+      eligibility: optionalTextField,
+      documents: optionalDocumentListField,
       officialLink: optionalUrlField,
       poster: z.preprocess(
         (val) => (val === '' || val === null ? undefined : val),
         image().optional(),
       ),
-      publishDate: isoDateField.optional(),
+      publishDate: optionalIsoDateField,
     }),
 });
 

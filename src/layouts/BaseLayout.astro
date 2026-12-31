@@ -437,7 +437,13 @@ const jsonLd = {
         const rawPath = el.dataset.sharePath ?? window.location.pathname;
         const fullUrl = new URL(rawPath, window.location.origin).href;
 
-        return `${title}\n${dateLabel}: ${dateVal}\nपूरी जानकारी और दस्तावेज़: ${fullUrl}\nआवेदन के लिए पधारें: Pavan Computer and Online Work, Silwani`;
+        const lines = [title];
+        if (dateVal) {
+          lines.push(`${dateLabel}: ${dateVal}`);
+        }
+        lines.push(`पूरी जानकारी और दस्तावेज़: ${fullUrl}`);
+        lines.push('आवेदन के लिए पधारें: Pavan Computer and Online Work, Silwani');
+        return lines.join('\n');
       }
 
       function legacyCopy(text: string): boolean {

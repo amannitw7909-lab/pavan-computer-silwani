@@ -28,7 +28,7 @@ const {
   poster,
 } = post.data;
 
-const formattedDate = formatHindiDate(lastDate);
+const formattedDate = lastDate ? formatHindiDate(lastDate) : undefined;
 const catStyle = CATEGORY_STYLE_MAP[category];
 const postPath = withBase(`/updates/${post.id}/`);
 const ogImage = poster?.src;
@@ -54,7 +54,7 @@ const ogImage = poster?.src;
       <div class="flex flex-wrap items-center gap-2 mb-3">
         <span class={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-bold ${catStyle.badge}`}>
           <span class={`w-1.5 h-1.5 rounded-full ${catStyle.dot}`} aria-hidden="true"></span>
-          {category}
+          {catStyle.label}
         </span>
         {urgent && (
           <span class="inline-flex items-center gap-1 rounded-full bg-brand-saffron-600 text-white px-2.5 py-0.5 text-xs font-bold">
@@ -69,10 +69,12 @@ const ogImage = poster?.src;
         {title}
       </h1>
 
-      <p class="mt-3 inline-flex items-center gap-2 rounded-xl bg-white/10 border border-white/20 px-3.5 py-2 text-sm sm:text-base font-bold text-amber-200">
-        <Icons name="clock" class="w-4 h-4 shrink-0" />
-        <span>अंतिम तिथि: {formattedDate}</span>
-      </p>
+      {formattedDate && (
+        <p class="mt-3 inline-flex items-center gap-2 rounded-xl bg-white/10 border border-white/20 px-3.5 py-2 text-sm sm:text-base font-bold text-amber-200">
+          <Icons name="clock" class="w-4 h-4 shrink-0" />
+          <span>अंतिम तिथि: {formattedDate}</span>
+        </p>
+      )}
     </div>
 
     <div class="p-5 sm:p-7 space-y-6">
@@ -82,7 +84,7 @@ const ogImage = poster?.src;
           type="button"
           data-action="whatsapp-share"
           data-share-title={title}
-          data-share-date-label="अंतिम तिथि"
+          data-share-date-label={formattedDate ? 'अंतिम तिथि' : undefined}
           data-share-date={formattedDate}
           data-share-path={postPath}
           class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 min-h-11 px-4 py-2.5 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white font-bold text-sm shadow-xs cursor-pointer transition-colors"
@@ -95,7 +97,7 @@ const ogImage = poster?.src;
           type="button"
           data-action="copy-share"
           data-share-title={title}
-          data-share-date-label="अंतिम तिथि"
+          data-share-date-label={formattedDate ? 'अंतिम तिथि' : undefined}
           data-share-date={formattedDate}
           data-share-path={postPath}
           class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 min-h-11 px-4 py-2.5 rounded-xl bg-brand-amber-100 hover:bg-brand-amber-500/30 text-brand-blue-950 border border-brand-amber-500/40 font-bold text-sm cursor-pointer transition-colors"
@@ -133,31 +135,35 @@ const ogImage = poster?.src;
         </figure>
       )}
 
-      <!-- Highlighted Checklist Box: दुकान पर क्या लेकर आएं -->
-      <section aria-labelledby="docs-heading" class="rounded-2xl bg-brand-amber-50 border-2 border-brand-amber-500 p-4 sm:p-5">
-        <h2 id="docs-heading" class="text-base sm:text-lg font-extrabold text-brand-amber-700 flex items-center gap-2 mb-3">
-          <Icons name="file-check" class="w-5 h-5 shrink-0" />
-          <span>दुकान पर क्या लेकर आएं (ज़रूरी दस्तावेज़)</span>
-        </h2>
-        <ul class="space-y-2.5 text-sm sm:text-base text-slate-900">
-          {documents.map((doc) => (
-            <li class="flex items-start gap-2.5">
-              <span class="shrink-0 mt-0.5 flex items-center justify-center w-5 h-5 rounded-md bg-white border border-brand-amber-500/60 text-emerald-700">
-                <Icons name="check" class="w-3.5 h-3.5" />
-              </span>
-              <span class="font-medium">{doc}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <!-- Highlighted Checklist Box: दुकान पर क्या लेकर आएं (optional) -->
+      {documents.length > 0 && (
+        <section aria-labelledby="docs-heading" class="rounded-2xl bg-brand-amber-50 border-2 border-brand-amber-500 p-4 sm:p-5">
+          <h2 id="docs-heading" class="text-base sm:text-lg font-extrabold text-brand-amber-700 flex items-center gap-2 mb-3">
+            <Icons name="file-check" class="w-5 h-5 shrink-0" />
+            <span>दुकान पर क्या लेकर आएं (ज़रूरी दस्तावेज़)</span>
+          </h2>
+          <ul class="space-y-2.5 text-sm sm:text-base text-slate-900">
+            {documents.map((doc) => (
+              <li class="flex items-start gap-2.5">
+                <span class="shrink-0 mt-0.5 flex items-center justify-center w-5 h-5 rounded-md bg-white border border-brand-amber-500/60 text-emerald-700">
+                  <Icons name="check" class="w-3.5 h-3.5" />
+                </span>
+                <span class="font-medium">{doc}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
-      <!-- कौन आवेदन कर सकता है / योग्यता -->
-      <section aria-labelledby="eligibility-heading" class="rounded-2xl bg-brand-blue-50 border border-blue-200 p-4 sm:p-5">
-        <h2 id="eligibility-heading" class="text-base sm:text-lg font-extrabold text-brand-blue-950 mb-2">
-          कौन आवेदन कर सकता है / योग्यता
-        </h2>
-        <p class="text-sm sm:text-base text-slate-800 leading-relaxed">{eligibility}</p>
-      </section>
+      <!-- कौन आवेदन कर सकता है / योग्यता (optional) -->
+      {eligibility && (
+        <section aria-labelledby="eligibility-heading" class="rounded-2xl bg-brand-blue-50 border border-blue-200 p-4 sm:p-5">
+          <h2 id="eligibility-heading" class="text-base sm:text-lg font-extrabold text-brand-blue-950 mb-2">
+            कौन आवेदन कर सकता है / योग्यता
+          </h2>
+          <p class="text-sm sm:text-base text-slate-800 leading-relaxed">{eligibility}</p>
+        </section>
+      )}
 
       <!-- पूरी जानकारी -->
       <section aria-labelledby="details-heading" class="space-y-3">

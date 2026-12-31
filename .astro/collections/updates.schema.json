@@ -12,7 +12,8 @@
         "एडमिशन",
         "स्कॉलरशिप",
         "किसान/MSP",
-        "सरकारी योजना"
+        "सरकारी योजना",
+        "general-updates"
       ]
     },
     "lastDate": {
@@ -34,7 +35,10 @@
       "type": "string"
     },
     "eligibility": {
-      "type": "string"
+      "type": [
+        "string",
+        "null"
+      ]
     },
     "documents": {
       "anyOf": [
@@ -76,9 +80,6 @@
   "required": [
     "title",
     "category",
-    "lastDate",
-    "shortInfo",
-    "eligibility",
-    "documents"
+    "shortInfo"
   ]
 }

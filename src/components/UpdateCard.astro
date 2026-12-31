@@ -10,12 +10,12 @@ export interface Props {
 }
 
 const { post, pinned = false } = Astro.props;
-const { title, category, lastDate, urgent, shortInfo, eligibility } = post.data;
+const { title, category, lastDate, urgent, shortInfo, eligibility, documents } = post.data;
 
-const formattedDate = formatHindiDate(lastDate);
+const formattedDate = lastDate ? formatHindiDate(lastDate) : undefined;
 const postPath = withBase(`/updates/${post.id}/`);
 const catStyle = CATEGORY_STYLE_MAP[category];
-const searchBlob = `${title} ${category} ${shortInfo} ${eligibility} ${post.data.documents.join(' ')}`.toLowerCase();
+const searchBlob = `${title} ${category} ${catStyle.label} ${shortInfo} ${eligibility ?? ''} ${documents.join(' ')}`.toLowerCase();
 ---
 
 <article
@@ -36,7 +36,7 @@ const searchBlob = `${title} ${category} ${shortInfo} ${eligibility} ${post.data
         class={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-bold ${catStyle.badge}`}
       >
         <span class={`w-1.5 h-1.5 rounded-full ${catStyle.dot}`} aria-hidden="true"></span>
-        {category}
+        {catStyle.label}
       </span>
 
       {(urgent || pinned) && (
@@ -60,17 +60,25 @@ const searchBlob = `${title} ${category} ${shortInfo} ${eligibility} ${post.data
       </a>
     </h3>
 
-    <!-- Last Date -->
-    <p class="mt-2 inline-flex items-center gap-1.5 text-sm font-bold text-brand-saffron-700">
-      <Icons name="clock" class="w-4 h-4 shrink-0" />
-      <span>अंतिम तिथि: {formattedDate}</span>
-    </p>
+    <!-- Last Date (optional) -->
+    {formattedDate && (
+      <p class="mt-2 inline-flex items-center gap-1.5 text-sm font-bold text-brand-saffron-700">
+        <Icons name="clock" class="w-4 h-4 shrink-0" />
+        <span>अंतिम तिथि: {formattedDate}</span>
+      </p>
+    )}
 
-    <!-- Short Eligibility -->
-    <p class="mt-2.5 text-sm text-slate-700 leading-relaxed">
-      <span class="font-bold text-slate-900">योग्यता: </span>
-      {eligibility}
-    </p>
+    <!-- Short Eligibility (falls back to shortInfo when omitted) -->
+    {eligibility ? (
+      <p class="mt-2.5 text-sm text-slate-700 leading-relaxed">
+        <span class="font-bold text-slate-900">योग्यता: </span>
+        {eligibility}
+      </p>
+    ) : (
+      <p class="mt-2.5 text-sm text-slate-700 leading-relaxed">
+        {shortInfo}
+      </p>
+    )}
   </div>
 
   <!-- Card Actions -->
@@ -85,7 +93,7 @@ const searchBlob = `${title} ${category} ${shortInfo} ${eligibility} ${post.data
       type="button"
       data-action="whatsapp-share"
       data-share-title={title}
-      data-share-date-label="अंतिम तिथि"
+      data-share-date-label={formattedDate ? 'अंतिम तिथि' : undefined}
       data-share-date={formattedDate}
       data-share-path={postPath}
       class="inline-flex items-center justify-center gap-1.5 min-h-10 px-3 py-2 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white text-sm font-bold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue-900"

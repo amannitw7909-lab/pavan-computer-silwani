@@ -5,12 +5,12 @@ import UpdateCard from '../components/UpdateCard.astro';
 import AdmitResultCard from '../components/AdmitResultCard.astro';
 import ServiceItem from '../components/ServiceItem.astro';
 import Icons from '../components/Icons.astro';
-import { CATEGORIES, SITE } from '../lib/constants';
+import { CATEGORIES, CATEGORY_STYLE_MAP, SITE } from '../lib/constants';
 
 const allUpdates = await getCollection('updates');
 const sortedUpdates = [...allUpdates].sort((a, b) => {
-  const aDate = a.data.publishDate ?? a.data.lastDate;
-  const bDate = b.data.publishDate ?? b.data.lastDate;
+  const aDate = a.data.publishDate ?? a.data.lastDate ?? '';
+  const bDate = b.data.publishDate ?? b.data.lastDate ?? '';
   return bDate.localeCompare(aDate);
 });
 
@@ -103,7 +103,7 @@ const sortedServices = [...allServices].sort((a, b) => a.data.order - b.data.ord
     </section>
   )}
 
-  <!-- 3. 5 Main Category Buttons (Filterable) -->
+  <!-- 3. Main Category Buttons (Filterable) -->
   <section id="latest-updates" aria-labelledby="updates-heading" class="mb-10">
     <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
       <h2 id="updates-heading" class="text-lg sm:text-2xl font-extrabold text-brand-blue-950">
@@ -134,7 +134,7 @@ const sortedServices = [...allServices].sort((a, b) => a.data.order - b.data.ord
           aria-pressed="false"
           class="shrink-0 min-h-10 px-4 py-2 rounded-full text-sm font-bold border transition-colors cursor-pointer bg-white text-brand-blue-950 border-slate-300 hover:border-brand-blue-700 hover:bg-brand-blue-50"
         >
-          {category}
+          {CATEGORY_STYLE_MAP[category].label}
         </button>
       ))}
     </div>
