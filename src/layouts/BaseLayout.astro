@@ -23,12 +23,12 @@ const fullTitle =
 
 const canonicalUrl = new URL(
   Astro.url.pathname,
-  Astro.site ?? 'https://YOUR-USERNAME.github.io',
+  Astro.site ?? 'https://amannitw7909-lab.github.io',
 ).href;
 
 const ogImageUrl = ogImage
-  ? new URL(ogImage, Astro.site ?? 'https://YOUR-USERNAME.github.io').href
-  : new URL(withBase('/og-image.png'), Astro.site ?? 'https://YOUR-USERNAME.github.io').href;
+  ? new URL(ogImage, Astro.site ?? 'https://amannitw7909-lab.github.io').href
+  : new URL(withBase('/og-image.png'), Astro.site ?? 'https://amannitw7909-lab.github.io').href;
 
 // LocalBusiness JSON-LD (strictly NO telephone/phone number field)
 const jsonLd = {
@@ -37,7 +37,7 @@ const jsonLd = {
   name: SITE.seoTitle,
   alternateName: SITE.fullName,
   description: SITE.description,
-  url: new URL(withBase('/'), Astro.site ?? 'https://YOUR-USERNAME.github.io').href,
+  url: new URL(withBase('/'), Astro.site ?? 'https://amannitw7909-lab.github.io').href,
   image: ogImageUrl,
   address: {
     '@type': 'PostalAddress',

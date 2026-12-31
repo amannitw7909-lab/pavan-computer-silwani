@@ -4,8 +4,8 @@ import sitemap from '@astrojs/sitemap';
 
 // GitHub Pages के लिए नीचे site और base को अपने GitHub username और repo नाम के हिसाब से बदलें।
 export default defineConfig({
-  site: 'https://YOUR-USERNAME.github.io',
-  base: '/pavan-computer',
+  site: 'https://amannitw7909-lab.github.io',
+  base: '/pavan-computer-silwani',
   output: 'static',
   trailingSlash: 'always',
   integrations: [

@@ -1,7 +1,7 @@
 backend:
   name: github
   # अपना GitHub username और repository का नाम यहाँ लिखें:
-  repo: YOUR-USERNAME/pavan-computer
+  repo: amannitw7909-lab/pavan-computer-silwani
   branch: main
   # Personal Access Token (PAT) लॉगिन के लिए base_url खाली रखें।
   # भविष्य में OAuth पर शिफ्ट करने के लिए केवल नीचे base_url जोड़ दें:
