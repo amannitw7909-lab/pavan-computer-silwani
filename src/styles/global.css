@@ -1,0 +1,177 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-blue-950: #06183a;
+  --color-brand-blue-900: #0b2a66;
+  --color-brand-blue-800: #113a88;
+  --color-brand-blue-700: #194eae;
+  --color-brand-blue-100: #e8f0fe;
+  --color-brand-blue-50: #f3f7ff;
+
+  --color-brand-amber-700: #b45309;
+  --color-brand-amber-600: #d97706;
+  --color-brand-amber-500: #f59e0b;
+  --color-brand-amber-100: #fef3c7;
+  --color-brand-amber-50: #fffbeb;
+
+  --color-brand-saffron-700: #c2410c;
+  --color-brand-saffron-600: #ea580c;
+  --color-brand-saffron-500: #f97316;
+  --color-brand-saffron-100: #ffedd5;
+  --color-brand-saffron-50: #fff7ed;
+
+  --font-sans: "Noto Sans Devanagari", "Kohinoor Devanagari", "Nirmala UI", "Mangal", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    background-color: #f4f7fb;
+    color: #0f172a;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    line-height: 1.6;
+    text-align: start;
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+    line-height: 1.35;
+  }
+
+  p {
+    text-wrap: pretty;
+    overflow-wrap: break-word;
+  }
+}
+
+/* Visually stable font fallback sizing */
+.font-hindi-body {
+  font-size-adjust: from-font;
+}
+
+/* Accessible skip link */
+.skip-link {
+  position: absolute;
+  inset-block-start: -100%;
+  inset-inline-start: 1rem;
+  z-index: 60;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background-color: var(--color-brand-blue-900);
+  color: #ffffff;
+  font-weight: 700;
+}
+.skip-link:focus {
+  inset-block-start: 1rem;
+}
+
+/* Native accessible accordion for Evergreen Services */
+.service-accordion summary {
+  list-style: none;
+  cursor: pointer;
+}
+.service-accordion summary::-webkit-details-marker {
+  display: none;
+}
+.service-accordion .service-chevron {
+  transition: rotate 0.2s ease;
+}
+.service-accordion[open] .service-chevron {
+  rotate: 180deg;
+}
+.service-accordion::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+.service-accordion:not([open])::details-content {
+  block-size: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .service-accordion::details-content {
+    transition: block-size, content-visibility, display;
+    transition-duration: 0.25s;
+    transition-timing-function: ease-in-out;
+    transition-behavior: allow-discrete;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .service-accordion .service-chevron {
+    transition: none;
+  }
+}
+
+/* Copy confirmation toast (popover="manual" with fallback) */
+.toast-popover {
+  position: fixed;
+  inset: auto 1rem 1.25rem 1rem;
+  margin-inline: auto;
+  max-inline-size: 22rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: #06183a;
+  color: #ffffff;
+  box-shadow: 0 12px 30px -8px rgba(6, 24, 58, 0.45);
+  font-weight: 600;
+  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  opacity: 0;
+  transform: translateY(0.75rem);
+  transition: opacity 0.2s ease, transform 0.2s ease, display 0.2s ease allow-discrete, overlay 0.2s ease allow-discrete;
+}
+
+.toast-popover:is(:popover-open, .\:popover-open) {
+  display: flex;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@starting-style {
+  .toast-popover:is(:popover-open, .\:popover-open) {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+@supports not selector(:popover-open) {
+  .toast-popover:not(.\:popover-open) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast-popover {
+    transform: none;
+    transition: opacity 0.15s ease;
+  }
+}
+
+/* Expired card muting (applied client-side after IST date check) */
+.update-card[data-expired="true"] {
+  opacity: 0.78;
+  background-color: #f8fafc;
+}
+.update-card[data-expired="true"]:hover {
+  opacity: 0.95;
+}
+
+/* Horizontal scrollable category chips without awkward scrollbar */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

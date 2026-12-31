@@ -1,0 +1,322 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import UpdateCard from '../components/UpdateCard.astro';
+import AdmitResultCard from '../components/AdmitResultCard.astro';
+import ServiceItem from '../components/ServiceItem.astro';
+import Icons from '../components/Icons.astro';
+import { CATEGORIES, SITE } from '../lib/constants';
+
+const allUpdates = await getCollection('updates');
+const sortedUpdates = [...allUpdates].sort((a, b) => {
+  const aDate = a.data.publishDate ?? a.data.lastDate;
+  const bDate = b.data.publishDate ?? b.data.lastDate;
+  return bDate.localeCompare(aDate);
+});
+
+const urgentUpdates = sortedUpdates.filter((post) => post.data.urgent);
+
+const allAdmitResults = await getCollection('admit-results');
+const sortedAdmitResults = [...allAdmitResults].sort((a, b) =>
+  b.data.publishDate.localeCompare(a.data.publishDate),
+);
+
+const allServices = await getCollection('services');
+const sortedServices = [...allServices].sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout title={SITE.seoTitle} description={SITE.description}>
+  <!-- Quick Search Bar inside Header -->
+  <div slot="header-extra" class="mt-3.5 pt-3 border-t border-white/10">
+    <label for="site-search" class="sr-only">अपडेट, सेवा या प्रवेश पत्र खोजें</label>
+    <div class="relative flex items-center">
+      <Icons
+        name="search"
+        class="w-5 h-5 text-brand-blue-900/60 pointer-events-none absolute left-3.5"
+      />
+      <input
+        id="site-search"
+        type="search"
+        placeholder="खोजें: नौकरी, स्कॉलरशिप, प्रवेश पत्र, आय प्रमाण पत्र..."
+        autocomplete="off"
+        class="w-full min-h-11 rounded-xl bg-white pl-11 pr-10 py-2.5 text-sm sm:text-base text-slate-900 placeholder:text-slate-500 border-2 border-transparent focus:border-brand-amber-500 focus:outline-none shadow-sm"
+      />
+      <button
+        id="search-clear"
+        type="button"
+        hidden
+        aria-label="खोज साफ़ करें"
+        class="absolute right-2 p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"
+      >
+        <Icons name="x" class="w-4 h-4" />
+      </button>
+    </div>
+    <p id="search-status" class="mt-1.5 text-xs text-blue-100 min-h-4" role="status" aria-live="polite"></p>
+  </div>
+
+  <!-- Walk-in notice strip -->
+  <section
+    aria-label="दुकान की जानकारी"
+    class="mb-6 rounded-2xl bg-white border border-blue-200/80 p-3.5 sm:p-4 shadow-xs flex flex-wrap items-center justify-between gap-3"
+  >
+    <div class="flex items-start gap-2.5 text-sm text-slate-800">
+      <span class="shrink-0 mt-0.5 flex items-center justify-center w-8 h-8 rounded-lg bg-brand-amber-100 text-brand-amber-700">
+        <Icons name="map-pin" class="w-4 h-4" />
+      </span>
+      <div>
+        <p class="font-bold text-brand-blue-950">{SITE.address}</p>
+        <p class="text-xs sm:text-sm text-slate-600">{SITE.timings} · केवल दुकान पर आकर आवेदन कराएँ</p>
+      </div>
+    </div>
+    <a
+      href={SITE.mapsUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="inline-flex items-center justify-center gap-1.5 min-h-10 px-3.5 py-2 rounded-xl bg-brand-blue-50 hover:bg-brand-blue-100 text-brand-blue-900 border border-blue-200 text-xs sm:text-sm font-bold transition-colors"
+    >
+      <Icons name="map-pin" class="w-4 h-4 shrink-0 text-brand-saffron-600" />
+      <span>दुकान का रास्ता</span>
+    </a>
+  </section>
+
+  <!-- 2. ज़रूरी Updates (Pinned Section) -->
+  {urgentUpdates.length > 0 && (
+    <section id="urgent-updates" aria-labelledby="urgent-heading" class="mb-8">
+      <div class="rounded-3xl bg-gradient-to-br from-brand-amber-50 via-white to-brand-saffron-50 border-2 border-brand-amber-500 p-4 sm:p-6 shadow-sm">
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <h2 id="urgent-heading" class="text-lg sm:text-xl font-extrabold text-brand-blue-950 flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-brand-saffron-600 text-white shadow-xs">
+              <Icons name="alert" class="w-4 h-4" />
+            </span>
+            <span>ज़रूरी Updates</span>
+          </h2>
+          <span class="rounded-full bg-brand-saffron-100 text-brand-saffron-700 border border-brand-saffron-500/30 px-2.5 py-0.5 text-xs font-bold">
+            Pinned
+          </span>
+        </div>
+        <div class="grid gap-4 md:grid-cols-2">
+          {urgentUpdates.map((post) => (
+            <UpdateCard post={post} pinned={true} />
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- 3. 5 Main Category Buttons (Filterable) -->
+  <section id="latest-updates" aria-labelledby="updates-heading" class="mb-10">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+      <h2 id="updates-heading" class="text-lg sm:text-2xl font-extrabold text-brand-blue-950">
+        ताज़ा अपडेट (Latest Updates)
+      </h2>
+      <span id="updates-count" class="text-xs sm:text-sm font-bold text-brand-blue-800 bg-brand-blue-100 px-3 py-1 rounded-full">
+        {sortedUpdates.length} अपडेट
+      </span>
+    </div>
+
+    <div
+      role="group"
+      aria-label="श्रेणी के अनुसार फ़िल्टर करें"
+      class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-4"
+    >
+      <button
+        type="button"
+        data-filter-btn="all"
+        aria-pressed="true"
+        class="shrink-0 min-h-10 px-4 py-2 rounded-full text-sm font-bold border transition-colors cursor-pointer bg-brand-blue-900 text-white border-brand-blue-900"
+      >
+        सभी
+      </button>
+      {CATEGORIES.map((category) => (
+        <button
+          type="button"
+          data-filter-btn={category}
+          aria-pressed="false"
+          class="shrink-0 min-h-10 px-4 py-2 rounded-full text-sm font-bold border transition-colors cursor-pointer bg-white text-brand-blue-950 border-slate-300 hover:border-brand-blue-700 hover:bg-brand-blue-50"
+        >
+          {category}
+        </button>
+      ))}
+    </div>
+
+    <!-- 4. Latest Updates Feed -->
+    <div id="updates-grid" class="grid gap-4 md:grid-cols-2">
+      {sortedUpdates.map((post) => (
+        <UpdateCard post={post} />
+      ))}
+    </div>
+
+    <div
+      id="updates-empty"
+      hidden
+      class="mt-4 rounded-2xl bg-white border border-dashed border-slate-300 p-6 text-center text-slate-600"
+    >
+      <p class="font-bold text-slate-800">इस खोज या श्रेणी में अभी कोई अपडेट नहीं मिला।</p>
+      <p class="mt-1 text-sm">कृपया “सभी” चुनें या कोई दूसरा शब्द खोजें।</p>
+      <button
+        type="button"
+        id="reset-filters-btn"
+        class="mt-3 inline-flex items-center justify-center min-h-10 px-4 py-2 rounded-xl bg-brand-blue-900 text-white text-sm font-bold cursor-pointer hover:bg-brand-blue-800"
+      >
+        सभी अपडेट दिखाएँ
+      </button>
+    </div>
+  </section>
+
+  <!-- 5. प्रवेश पत्र / रिज़ल्ट (Separate Dedicated Section) -->
+  <section id="admit-results" aria-labelledby="admit-heading" class="mb-10">
+    <div class="rounded-3xl bg-gradient-to-b from-blue-50 to-white border border-blue-200 p-4 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 id="admit-heading" class="text-lg sm:text-2xl font-extrabold text-brand-blue-950 flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-brand-blue-900 text-white">
+              <Icons name="ticket" class="w-4 h-4" />
+            </span>
+            <span>प्रवेश पत्र / रिज़ल्ट</span>
+          </h2>
+          <p class="mt-1 text-xs sm:text-sm text-slate-600">
+            MPESB (व्यापम), MPPSC, कॉलेज/यूनिवर्सिटी परीक्षा के एडमिट कार्ड और परिणाम।
+          </p>
+        </div>
+      </div>
+
+      {sortedAdmitResults.length > 0 ? (
+        <div id="admit-grid" class="grid gap-4 md:grid-cols-2">
+          {sortedAdmitResults.map((entry) => (
+            <AdmitResultCard entry={entry} />
+          ))}
+        </div>
+      ) : (
+        <p class="rounded-xl bg-white border border-slate-200 p-4 text-sm text-slate-600">
+          अभी कोई नया प्रवेश पत्र या रिज़ल्ट पोस्ट नहीं है।
+        </p>
+      )}
+    </div>
+  </section>
+
+  <!-- 6. हमारी नियमित सेवाएँ (Evergreen MP Online Services) -->
+  <section id="services" aria-labelledby="services-heading" class="mb-4">
+    <div class="flex flex-wrap items-end justify-between gap-2 mb-4">
+      <div>
+        <h2 id="services-heading" class="text-lg sm:text-2xl font-extrabold text-brand-blue-950">
+          हमारी नियमित सेवाएँ (MP Online)
+        </h2>
+        <p class="mt-1 text-sm text-slate-600">
+          किसी भी सेवा पर क्लिक करें और जानें <strong>दुकान पर क्या लेकर आएं</strong>।
+        </p>
+      </div>
+    </div>
+
+    <div id="services-grid" class="grid gap-3 md:grid-cols-2">
+      {sortedServices.map((service) => (
+        <ServiceItem service={service} />
+      ))}
+    </div>
+  </section>
+
+  <!-- Quick client-side category filter & live search -->
+  <script>
+    const searchInput = document.getElementById('site-search') as HTMLInputElement | null;
+    const clearBtn = document.getElementById('search-clear') as HTMLButtonElement | null;
+    const searchStatus = document.getElementById('search-status');
+    const filterButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter-btn]'));
+    const updateCards = Array.from(document.querySelectorAll<HTMLElement>('#updates-grid [data-update-item]'));
+    const urgentSection = document.getElementById('urgent-updates');
+    const admitCards = Array.from(document.querySelectorAll<HTMLElement>('#admit-grid [data-admit-item]'));
+    const serviceCards = Array.from(document.querySelectorAll<HTMLElement>('#services-grid [data-service-item]'));
+    const updatesCount = document.getElementById('updates-count');
+    const updatesEmpty = document.getElementById('updates-empty');
+    const resetBtn = document.getElementById('reset-filters-btn');
+
+    let activeCategory = 'all';
+
+    function updateFilterButtonStyles() {
+      for (const btn of filterButtons) {
+        const isSelected = btn.dataset.filterBtn === activeCategory;
+        btn.setAttribute('aria-pressed', String(isSelected));
+        if (isSelected) {
+          btn.classList.remove('bg-white', 'text-brand-blue-950', 'border-slate-300', 'hover:border-brand-blue-700', 'hover:bg-brand-blue-50');
+          btn.classList.add('bg-brand-blue-900', 'text-white', 'border-brand-blue-900');
+        } else {
+          btn.classList.remove('bg-brand-blue-900', 'text-white', 'border-brand-blue-900');
+          btn.classList.add('bg-white', 'text-brand-blue-950', 'border-slate-300', 'hover:border-brand-blue-700', 'hover:bg-brand-blue-50');
+        }
+      }
+    }
+
+    function applyFilters() {
+      const q = (searchInput?.value ?? '').trim().toLowerCase();
+      if (clearBtn) clearBtn.hidden = q.length === 0;
+
+      let visibleUpdates = 0;
+      for (const card of updateCards) {
+        const cat = card.dataset.category ?? '';
+        const text = card.dataset.search ?? '';
+        const catMatch = activeCategory === 'all' || cat === activeCategory;
+        const queryMatch = !q || text.includes(q);
+        const show = catMatch && queryMatch;
+        card.hidden = !show;
+        if (show) visibleUpdates++;
+      }
+
+      if (updatesCount) {
+        updatesCount.textContent = `${visibleUpdates} अपडेट`;
+      }
+      if (updatesEmpty) {
+        updatesEmpty.hidden = visibleUpdates > 0;
+      }
+
+      // Hide pinned section while actively searching so results stay focused
+      if (urgentSection) {
+        urgentSection.hidden = q.length > 0 || activeCategory !== 'all';
+      }
+
+      let visibleAdmit = 0;
+      for (const card of admitCards) {
+        const show = !q || (card.dataset.search ?? '').includes(q);
+        card.hidden = !show;
+        if (show) visibleAdmit++;
+      }
+
+      let visibleServices = 0;
+      for (const card of serviceCards) {
+        const show = !q || (card.dataset.search ?? '').includes(q);
+        card.hidden = !show;
+        if (show) visibleServices++;
+      }
+
+      if (searchStatus) {
+        if (q) {
+          searchStatus.textContent = `"${searchInput?.value.trim()}" के लिए ${visibleUpdates} अपडेट, ${visibleAdmit} प्रवेश पत्र/रिज़ल्ट, ${visibleServices} सेवाएँ मिलीं।`;
+        } else {
+          searchStatus.textContent = '';
+        }
+      }
+    }
+
+    for (const btn of filterButtons) {
+      btn.addEventListener('click', () => {
+        activeCategory = btn.dataset.filterBtn ?? 'all';
+        updateFilterButtonStyles();
+        applyFilters();
+      });
+    }
+
+    searchInput?.addEventListener('input', applyFilters);
+
+    clearBtn?.addEventListener('click', () => {
+      if (searchInput) {
+        searchInput.value = '';
+        searchInput.focus();
+      }
+      applyFilters();
+    });
+
+    resetBtn?.addEventListener('click', () => {
+      activeCategory = 'all';
+      if (searchInput) searchInput.value = '';
+      updateFilterButtonStyles();
+      applyFilters();
+    });
+  </script>
+</BaseLayout>

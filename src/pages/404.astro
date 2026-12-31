@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icons from '../components/Icons.astro';
+import { withBase } from '../lib/constants';
+---
+
+<BaseLayout title="पेज नहीं मिला (404)">
+  <section class="max-w-lg mx-auto my-12 rounded-3xl bg-white border border-slate-200 p-8 text-center shadow-sm">
+    <p class="text-4xl font-extrabold text-brand-amber-600">404</p>
+    <h1 class="mt-2 text-xl sm:text-2xl font-extrabold text-brand-blue-950">
+      यह पेज उपलब्ध नहीं है
+    </h1>
+    <p class="mt-2 text-sm text-slate-600">
+      हो सकता है यह अपडेट हटा दिया गया हो या लिंक बदल गया हो।
+    </p>
+    <a
+      href={withBase('/')}
+      class="mt-6 inline-flex items-center justify-center gap-2 min-h-11 px-5 py-2.5 rounded-xl bg-brand-blue-900 hover:bg-brand-blue-800 text-white text-sm font-bold transition-colors"
+    >
+      <Icons name="arrow-left" class="w-4 h-4" />
+      <span>होम पेज पर जाएँ</span>
+    </a>
+  </section>
+</BaseLayout>

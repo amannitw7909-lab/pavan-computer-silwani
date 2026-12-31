@@ -1,0 +1,163 @@
+---
+import { Picture } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icons from '../../components/Icons.astro';
+import { SITE, withBase } from '../../lib/constants';
+import { formatHindiDate } from '../../lib/dates';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('admit-results');
+  return entries.map((entry) => ({
+    params: { id: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const { title, type, publishDate, documents, officialLink, poster } = entry.data;
+const formattedDate = formatHindiDate(publishDate);
+const detailPath = withBase(`/admit-results/${entry.id}/`);
+const isResult = type === 'रिज़ल्ट';
+---
+
+<BaseLayout
+  title={`${title} (${type})`}
+  description={`${title} — ${type} डाउनलोड करने के लिए ज़रूरी जानकारी और दस्तावेज़। Pavan Computer Silwani.`}
+  ogImage={poster?.src}
+>
+  <div class="mb-4">
+    <a
+      href={withBase('/#admit-results')}
+      class="inline-flex items-center gap-1.5 text-sm font-bold text-brand-blue-900 hover:text-brand-blue-700 hover:underline underline-offset-4 min-h-10"
+    >
+      <Icons name="arrow-left" class="w-4 h-4" />
+      <span>वापस जाएँ</span>
+    </a>
+  </div>
+
+  <article class="rounded-3xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+    <div class="bg-gradient-to-br from-brand-blue-900 to-brand-blue-950 text-white p-5 sm:p-7">
+      <div class="flex flex-wrap items-center gap-2 mb-3">
+        <span
+          class={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold border ${
+            isResult
+              ? 'bg-purple-100 text-purple-900 border-purple-200'
+              : 'bg-sky-100 text-sky-900 border-sky-200'
+          }`}
+        >
+          <Icons name={isResult ? 'award' : 'ticket'} class="w-3.5 h-3.5" />
+          <span>{type}</span>
+        </span>
+      </div>
+      <h1 class="text-xl sm:text-3xl font-extrabold leading-snug text-white">
+        {title}
+      </h1>
+      <p class="mt-3 inline-flex items-center gap-2 rounded-xl bg-white/10 border border-white/20 px-3.5 py-2 text-sm font-bold text-amber-200">
+        <Icons name="clock" class="w-4 h-4 shrink-0" />
+        <span>जारी तिथि: {formattedDate}</span>
+      </p>
+    </div>
+
+    <div class="p-5 sm:p-7 space-y-6">
+      <div class="flex flex-wrap items-center gap-2.5 pb-5 border-b border-slate-200">
+        <button
+          type="button"
+          data-action="whatsapp-share"
+          data-share-title={title}
+          data-share-date-label="जारी तिथि"
+          data-share-date={formattedDate}
+          data-share-path={detailPath}
+          class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 min-h-11 px-4 py-2.5 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white font-bold text-sm cursor-pointer transition-colors"
+        >
+          <Icons name="whatsapp" class="w-4 h-4 shrink-0" />
+          <span>WhatsApp पर शेयर करें</span>
+        </button>
+
+        <button
+          type="button"
+          data-action="copy-share"
+          data-share-title={title}
+          data-share-date-label="जारी तिथि"
+          data-share-date={formattedDate}
+          data-share-path={detailPath}
+          class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 min-h-11 px-4 py-2.5 rounded-xl bg-brand-amber-100 hover:bg-brand-amber-500/30 text-brand-blue-950 border border-brand-amber-500/40 font-bold text-sm cursor-pointer transition-colors"
+        >
+          <Icons name="copy" class="w-4 h-4 shrink-0" />
+          <span>Copy for WhatsApp / Reel</span>
+        </button>
+
+        {officialLink && (
+          <a
+            href={officialLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="w-full sm:w-auto sm:ml-auto inline-flex items-center justify-center gap-2 min-h-11 px-4 py-2.5 rounded-xl bg-brand-blue-900 hover:bg-brand-blue-800 text-white font-bold text-sm transition-colors"
+          >
+            <span>Official Link</span>
+            <Icons name="external" class="w-4 h-4 shrink-0" />
+          </a>
+        )}
+      </div>
+
+      {poster && (
+        <figure class="rounded-2xl overflow-hidden border border-slate-200 bg-slate-50">
+          <Picture
+            src={poster}
+            formats={['webp']}
+            widths={[480, 768, 1200]}
+            sizes="(max-width: 768px) 100vw, 860px"
+            alt={`${title} — सूचना`}
+            class="w-full h-auto object-contain mx-auto"
+            fetchpriority="high"
+            loading="eager"
+          />
+        </figure>
+      )}
+
+      {documents.length > 0 && (
+        <section aria-labelledby="admit-docs-heading" class="rounded-2xl bg-brand-amber-50 border-2 border-brand-amber-500 p-4 sm:p-5">
+          <h2 id="admit-docs-heading" class="text-base sm:text-lg font-extrabold text-brand-amber-700 flex items-center gap-2 mb-3">
+            <Icons name="file-check" class="w-5 h-5 shrink-0" />
+            <span>दुकान पर क्या लेकर आएं</span>
+          </h2>
+          <ul class="space-y-2.5 text-sm sm:text-base text-slate-900">
+            {documents.map((doc) => (
+              <li class="flex items-start gap-2.5">
+                <span class="shrink-0 mt-0.5 flex items-center justify-center w-5 h-5 rounded-md bg-white border border-brand-amber-500/60 text-emerald-700">
+                  <Icons name="check" class="w-3.5 h-3.5" />
+                </span>
+                <span class="font-medium">{doc}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <div class="prose prose-slate max-w-none text-sm sm:text-base leading-relaxed [&_p]:mb-3 [&_strong]:text-slate-950">
+        <Content />
+      </div>
+
+      <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p class="font-extrabold text-brand-blue-950 text-sm sm:text-base">
+            प्रिंटआउट के लिए दुकान पर पधारें
+          </p>
+          <p class="text-xs sm:text-sm text-slate-700 mt-1">
+            {SITE.address} · {SITE.timings}
+          </p>
+        </div>
+        <a
+          href={SITE.mapsUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center justify-center gap-2 min-h-11 px-4 py-2.5 rounded-xl bg-brand-amber-500 hover:bg-brand-amber-600 text-brand-blue-950 font-extrabold text-sm transition-colors"
+        >
+          <Icons name="map-pin" class="w-4 h-4 shrink-0" />
+          <span>दुकान का रास्ता</span>
+        </a>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

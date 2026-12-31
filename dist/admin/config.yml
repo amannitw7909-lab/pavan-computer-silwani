@@ -1,0 +1,190 @@
+backend:
+  name: github
+  # अपना GitHub username और repository का नाम यहाँ लिखें:
+  repo: YOUR-USERNAME/pavan-computer
+  branch: main
+  # Personal Access Token (PAT) लॉगिन के लिए base_url खाली रखें।
+  # भविष्य में OAuth पर शिफ्ट करने के लिए केवल नीचे base_url जोड़ दें:
+  # base_url: https://your-oauth-worker.example.com
+
+# सभी अपलोड की गई फ़ोटो/पोस्टर src/assets/uploads में सेव होंगी ताकि Astro उन्हें WebP में छोटा (optimize) कर सके।
+media_folder: "src/assets/uploads"
+public_folder: "../../assets/uploads"
+
+collections:
+  # Collection 1: Updates (नौकरी, एडमिशन, स्कॉलरशिप, किसान/MSP, सरकारी योजना)
+  - name: "updates"
+    label: "अपडेट्स (Updates)"
+    label_singular: "नया Update"
+    description: "सरकारी नौकरी, एडमिशन, स्कॉलरशिप, किसान/MSP और सरकारी योजनाओं की पोस्ट जोड़ें।"
+    folder: "src/content/updates"
+    create: true
+    format: "yaml-frontmatter"
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    summary: "{{title}} ({{category}}) — अंतिम तिथि: {{lastDate}}"
+    media_folder: "../../assets/uploads"
+    public_folder: "../../assets/uploads"
+    fields:
+      - label: "शीर्षक (Title)"
+        name: "title"
+        widget: "string"
+        hint: "जैसे: MP पुलिस भर्ती आवेदन 2027"
+
+      - label: "श्रेणी (Category)"
+        name: "category"
+        widget: "select"
+        options:
+          - "नौकरी"
+          - "एडमिशन"
+          - "स्कॉलरशिप"
+          - "किसान/MSP"
+          - "सरकारी योजना"
+
+      - label: "अंतिम तिथि (Last Date)"
+        name: "lastDate"
+        widget: "datetime"
+        date_format: "YYYY-MM-DD"
+        time_format: false
+        format: "YYYY-MM-DD"
+        hint: "अंतिम तिथि निकलने पर वेबसाइट अपने आप 'समय समाप्त' दिखा देगी।"
+
+      - label: "ज़रूरी Update — Home page पर ऊपर दिखाएं"
+        name: "urgent"
+        widget: "boolean"
+        default: false
+
+      - label: "छोटी जानकारी"
+        name: "shortInfo"
+        widget: "text"
+        hint: "1–2 लाइन में मुख्य बात लिखें।"
+
+      - label: "योग्यता / कौन आवेदन कर सकता है"
+        name: "eligibility"
+        widget: "text"
+        hint: "जैसे: 10वीं/12वीं पास, मध्य प्रदेश के मूल निवासी।"
+
+      - label: "दस्तावेज़ — दुकान पर क्या लेकर आएं"
+        name: "documents"
+        widget: "list"
+        hint: "हर दस्तावेज़ के लिए एक नया आइटम जोड़ें (जैसे: आधार कार्ड, मार्कशीट, फोटो)।"
+
+      - label: "Official Link (वैकल्पिक)"
+        name: "officialLink"
+        widget: "string"
+        required: false
+        hint: "जैसे: https://esb.mp.gov.in/"
+
+      - label: "फ़ोटो / पोस्टर (वैकल्पिक)"
+        name: "poster"
+        widget: "image"
+        required: false
+        hint: "मोबाइल से खींची गई फ़ोटो भी अपलोड कर सकते हैं — बिल्ड में अपने आप WebP में छोटी हो जाएगी।"
+
+      - label: "प्रकाशन तिथि (वैकल्पिक)"
+        name: "publishDate"
+        widget: "datetime"
+        date_format: "YYYY-MM-DD"
+        time_format: false
+        format: "YYYY-MM-DD"
+        required: false
+
+      - label: "पूरी जानकारी (वैकल्पिक)"
+        name: "body"
+        widget: "markdown"
+        required: false
+        hint: "अतिरिक्त जानकारी, नियम या महत्वपूर्ण निर्देश यहाँ लिखें।"
+
+  # Collection 2: Admit Card & Result (प्रवेश पत्र / रिज़ल्ट)
+  - name: "admit-results"
+    label: "प्रवेश पत्र / रिज़ल्ट"
+    label_singular: "प्रवेश पत्र / रिज़ल्ट"
+    description: "MPESB/व्यापम, MPPSC और यूनिवर्सिटी परीक्षा के प्रवेश पत्र व रिज़ल्ट जोड़ें।"
+    folder: "src/content/admit-results"
+    create: true
+    format: "yaml-frontmatter"
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    summary: "{{title}} ({{type}})"
+    media_folder: "../../assets/uploads"
+    public_folder: "../../assets/uploads"
+    fields:
+      - label: "शीर्षक (Title)"
+        name: "title"
+        widget: "string"
+
+      - label: "प्रकार (Type)"
+        name: "type"
+        widget: "select"
+        options:
+          - "प्रवेश पत्र"
+          - "रिज़ल्ट"
+
+      - label: "जारी तिथि (Publish Date)"
+        name: "publishDate"
+        widget: "datetime"
+        date_format: "YYYY-MM-DD"
+        time_format: false
+        format: "YYYY-MM-DD"
+
+      - label: "दुकान पर क्या लेकर आएं (जैसे: Application No., DOB)"
+        name: "documents"
+        widget: "list"
+
+      - label: "Official Link (वैकल्पिक)"
+        name: "officialLink"
+        widget: "string"
+        required: false
+
+      - label: "फ़ोटो / सूचना (वैकल्पिक)"
+        name: "poster"
+        widget: "image"
+        required: false
+
+      - label: "अतिरिक्त जानकारी (वैकल्पिक)"
+        name: "body"
+        widget: "markdown"
+        required: false
+
+  # Collection 3: Regular Services (हमारी नियमित MP Online सेवाएँ)
+  - name: "services"
+    label: "नियमित सेवाएँ (MP Online)"
+    label_singular: "सेवा"
+    description: "होम पेज पर दिखने वाली रोज़ की MP Online सेवाओं और उनके दस्तावेज़ों की सूची बदलें।"
+    folder: "src/content/services"
+    create: true
+    format: "yaml-frontmatter"
+    slug: "{{slug}}"
+    summary: "{{order}}. {{name}}"
+    fields:
+      - label: "सेवा का नाम"
+        name: "name"
+        widget: "string"
+
+      - label: "संक्षिप्त जानकारी"
+        name: "shortDesc"
+        widget: "text"
+
+      - label: "दुकान पर क्या लेकर आएं (दस्तावेज़)"
+        name: "documents"
+        widget: "list"
+
+      - label: "क्रम संख्या (Order)"
+        name: "order"
+        widget: "number"
+        default: 10
+        value_type: "int"
+
+      - label: "आइकन नाम (वैकल्पिक)"
+        name: "icon"
+        widget: "select"
+        default: "document"
+        options:
+          - { label: "आय (₹)", value: "income" }
+          - { label: "जाति", value: "caste" }
+          - { label: "निवास", value: "domicile" }
+          - { label: "समग्र", value: "samagra" }
+          - { label: "खसरा-खतौनी", value: "khasra" }
+          - { label: "पैन कार्ड", value: "pan" }
+          - { label: "आधार", value: "aadhaar" }
+          - { label: "आयुष्मान", value: "ayushman" }
+          - { label: "बिजली बिल", value: "electricity" }
+          - { label: "सामान्य दस्तावेज़", value: "document" }

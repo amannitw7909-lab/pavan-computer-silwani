@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "नौकरी",
+        "एडमिशन",
+        "स्कॉलरशिप",
+        "किसान/MSP",
+        "सरकारी योजना"
+      ]
+    },
+    "lastDate": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "string",
+          "format": "date-time"
+        }
+      ]
+    },
+    "urgent": {
+      "default": false,
+      "type": "boolean"
+    },
+    "shortInfo": {
+      "type": "string"
+    },
+    "eligibility": {
+      "type": "string"
+    },
+    "documents": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "officialLink": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "poster": {
+      "type": "string"
+    },
+    "publishDate": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "string",
+          "format": "date-time"
+        }
+      ]
+    },
+    "$schema": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "title",
+    "category",
+    "lastDate",
+    "shortInfo",
+    "eligibility",
+    "documents"
+  ]
+}
