@@ -9,7 +9,7 @@ backend:
 
 # सभी अपलोड की गई फ़ोटो/पोस्टर src/assets/uploads में सेव होंगी ताकि Astro उन्हें WebP में छोटा (optimize) कर सके।
 media_folder: "src/assets/uploads"
-public_folder: "../../assets/uploads"
+public_folder: "/src/assets/uploads"
 
 collections:
   # Collection 1: Updates (नौकरी, एडमिशन, स्कॉलरशिप, किसान/MSP, सरकारी योजना)
